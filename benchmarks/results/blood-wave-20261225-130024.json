@@ -1,0 +1,1555 @@
+{
+ "environment": {
+  "date_utc": "2026-12-25T10:00:24Z",
+  "load_average_1_5_15min": "13.16 11.69 10.83",
+  "os": "Darwin 27.0.0 arm64",
+  "python": "3.9.6",
+  "blood": "blood 0.0.22 (#609f4152, store vintage #97d9c993)",
+  "cpu": "Apple M5",
+  "cores": "10",
+  "ram_bytes": "34359738368",
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers"
+ },
+ "cases": [
+  {
+   "case": "1 min mono, 16-bit 44.1 kHz (5 MB), 2000 pixels",
+   "runs": 10,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-wave (all cores)",
+     "argv": "./blood-wave $DATA/wave/min1.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/b.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.005327042000000004,
+       "user_s": 0.0025369999999999998,
+       "sys_s": 0.0017679999999999998,
+       "cpu_s": 0.004305,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.0059032500000000265,
+       "user_s": 0.0023899999999999998,
+       "sys_s": 0.002371,
+       "cpu_s": 0.004761,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.005261709000000003,
+       "user_s": 0.002375,
+       "sys_s": 0.0019039999999999999,
+       "cpu_s": 0.004279,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.005461542000000041,
+       "user_s": 0.0025559999999999997,
+       "sys_s": 0.002067,
+       "cpu_s": 0.0046229999999999995,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.0049692919999999585,
+       "user_s": 0.002359,
+       "sys_s": 0.0017809999999999998,
+       "cpu_s": 0.00414,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.005070250000000165,
+       "user_s": 0.002343,
+       "sys_s": 0.0018239999999999999,
+       "cpu_s": 0.004167,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.00515962499999989,
+       "user_s": 0.002335,
+       "sys_s": 0.0018269999999999998,
+       "cpu_s": 0.004162,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.005268708000000011,
+       "user_s": 0.0024939999999999997,
+       "sys_s": 0.001936,
+       "cpu_s": 0.00443,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.006289082999999973,
+       "user_s": 0.0027879999999999997,
+       "sys_s": 0.002332,
+       "cpu_s": 0.0051199999999999996,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.005742791999999941,
+       "user_s": 0.00251,
+       "sys_s": 0.0023339999999999997,
+       "cpu_s": 0.004843999999999999,
+       "maxrss_bytes": 3948544.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.0052978750000000074,
+     "min_wall_s": 0.0049692919999999585,
+     "max_wall_s": 0.006289082999999973,
+     "median_cpu_s": 0.0043675,
+     "peak_rss_mb": 3.765625
+    },
+    {
+     "name": "blood-wave (1 thread)",
+     "argv": "./blood-wave $DATA/wave/min1.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/b1.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.005154624999999968,
+       "user_s": 0.0021839999999999997,
+       "sys_s": 0.001593,
+       "cpu_s": 0.003777,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.005586958000000031,
+       "user_s": 0.002359,
+       "sys_s": 0.0018,
+       "cpu_s": 0.0041589999999999995,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.0055874999999999675,
+       "user_s": 0.002225,
+       "sys_s": 0.002016,
+       "cpu_s": 0.004241,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.0077049580000000395,
+       "user_s": 0.0027689999999999998,
+       "sys_s": 0.002742,
+       "cpu_s": 0.005511,
+       "maxrss_bytes": 3637248.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.005325750000000018,
+       "user_s": 0.002266,
+       "sys_s": 0.001686,
+       "cpu_s": 0.003952,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.005263291999999975,
+       "user_s": 0.002326,
+       "sys_s": 0.001604,
+       "cpu_s": 0.0039299999999999995,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.0056115000000001025,
+       "user_s": 0.0022559999999999998,
+       "sys_s": 0.001941,
+       "cpu_s": 0.004196999999999999,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.0066866670000000905,
+       "user_s": 0.0025919999999999997,
+       "sys_s": 0.002322,
+       "cpu_s": 0.004914,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.00554533299999993,
+       "user_s": 0.002322,
+       "sys_s": 0.0017209999999999999,
+       "cpu_s": 0.004043,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.00526424999999997,
+       "user_s": 0.002204,
+       "sys_s": 0.0016209999999999998,
+       "cpu_s": 0.0038249999999999994,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.00556614549999998,
+     "min_wall_s": 0.005154624999999968,
+     "max_wall_s": 0.0077049580000000395,
+     "median_cpu_s": 0.004101,
+     "peak_rss_mb": 3.46875
+    },
+    {
+     "name": "python wave + audioop",
+     "argv": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 ./benchmarks/competitors/py_wave.py $DATA/wave/min1.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/p.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.025363250000000004,
+       "user_s": 0.016715999999999998,
+       "sys_s": 0.006542,
+       "cpu_s": 0.023257999999999997,
+       "maxrss_bytes": 10207232.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.025423792,
+       "user_s": 0.016746,
+       "sys_s": 0.006477,
+       "cpu_s": 0.023223,
+       "maxrss_bytes": 10452992.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.02427179199999996,
+       "user_s": 0.016305,
+       "sys_s": 0.005918,
+       "cpu_s": 0.022223,
+       "maxrss_bytes": 10469376.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.02647299999999997,
+       "user_s": 0.017353,
+       "sys_s": 0.006494,
+       "cpu_s": 0.023847,
+       "maxrss_bytes": 10190848.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.025897916999999993,
+       "user_s": 0.017136,
+       "sys_s": 0.006451,
+       "cpu_s": 0.023586999999999997,
+       "maxrss_bytes": 10452992.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.02457491700000003,
+       "user_s": 0.015916,
+       "sys_s": 0.006660999999999999,
+       "cpu_s": 0.022577,
+       "maxrss_bytes": 10600448.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.031006083000000073,
+       "user_s": 0.017636,
+       "sys_s": 0.008058,
+       "cpu_s": 0.025693999999999998,
+       "maxrss_bytes": 10256384.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.025365624999999836,
+       "user_s": 0.016947,
+       "sys_s": 0.006272,
+       "cpu_s": 0.023219,
+       "maxrss_bytes": 10190848.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.02809687499999991,
+       "user_s": 0.018182999999999998,
+       "sys_s": 0.006754,
+       "cpu_s": 0.024936999999999997,
+       "maxrss_bytes": 10485760.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.025938584000000153,
+       "user_s": 0.016982,
+       "sys_s": 0.006359999999999999,
+       "cpu_s": 0.023342,
+       "maxrss_bytes": 10485760.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.025660854499999997,
+     "min_wall_s": 0.02427179199999996,
+     "max_wall_s": 0.031006083000000073,
+     "median_cpu_s": 0.0233,
+     "peak_rss_mb": 10.109375
+    },
+    {
+     "name": "python pure",
+     "argv": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 ./benchmarks/competitors/py_wave.py $DATA/wave/min1.wav --width 2000 --pure -o $TMP/bwave-bench-1tovjh0w/pp.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.07633241699999999,
+       "user_s": 0.066578,
+       "sys_s": 0.007280999999999999,
+       "cpu_s": 0.073859,
+       "maxrss_bytes": 10305536.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.07764066600000002,
+       "user_s": 0.06773599999999999,
+       "sys_s": 0.006866,
+       "cpu_s": 0.07460199999999999,
+       "maxrss_bytes": 10321920.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.07514454199999998,
+       "user_s": 0.065082,
+       "sys_s": 0.007194,
+       "cpu_s": 0.072276,
+       "maxrss_bytes": 10600448.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.08101270799999993,
+       "user_s": 0.069599,
+       "sys_s": 0.007776,
+       "cpu_s": 0.077375,
+       "maxrss_bytes": 10600448.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.07671008300000004,
+       "user_s": 0.066955,
+       "sys_s": 0.0069039999999999995,
+       "cpu_s": 0.073859,
+       "maxrss_bytes": 10305536.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.07575379199999999,
+       "user_s": 0.066049,
+       "sys_s": 0.006853,
+       "cpu_s": 0.072902,
+       "maxrss_bytes": 10305536.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.08160179200000006,
+       "user_s": 0.07023599999999999,
+       "sys_s": 0.007496,
+       "cpu_s": 0.077732,
+       "maxrss_bytes": 10567680.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.07685941699999987,
+       "user_s": 0.067142,
+       "sys_s": 0.0069039999999999995,
+       "cpu_s": 0.07404599999999999,
+       "maxrss_bytes": 10567680.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.08525716599999988,
+       "user_s": 0.072333,
+       "sys_s": 0.008398,
+       "cpu_s": 0.080731,
+       "maxrss_bytes": 10305536.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.08054191700000013,
+       "user_s": 0.069737,
+       "sys_s": 0.007083,
+       "cpu_s": 0.07682,
+       "maxrss_bytes": 10305536.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.07725004149999995,
+     "min_wall_s": 0.07514454199999998,
+     "max_wall_s": 0.08525716599999988,
+     "median_cpu_s": 0.07432399999999999,
+     "peak_rss_mb": 10.109375
+    },
+    {
+     "name": "ffmpeg showwavespic (PNG)",
+     "argv": "ffmpeg -nostdin -loglevel error -y -i $DATA/wave/min1.wav -filter_complex showwavespic=s=2000x200 -frames:v 1 $TMP/bwave-bench-1tovjh0w/f.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.043599083999999955,
+       "user_s": 0.035628,
+       "sys_s": 0.009066,
+       "cpu_s": 0.044694,
+       "maxrss_bytes": 26230784.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.04438708400000002,
+       "user_s": 0.036108,
+       "sys_s": 0.009703,
+       "cpu_s": 0.045811000000000004,
+       "maxrss_bytes": 26230784.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.04290358299999997,
+       "user_s": 0.035279,
+       "sys_s": 0.008882,
+       "cpu_s": 0.044161,
+       "maxrss_bytes": 26214400.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.05094233300000006,
+       "user_s": 0.03959,
+       "sys_s": 0.012169,
+       "cpu_s": 0.051759,
+       "maxrss_bytes": 26230784.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.045600874999999985,
+       "user_s": 0.037124,
+       "sys_s": 0.009635,
+       "cpu_s": 0.046758999999999995,
+       "maxrss_bytes": 26214400.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.04854329199999996,
+       "user_s": 0.037516,
+       "sys_s": 0.011963999999999999,
+       "cpu_s": 0.049479999999999996,
+       "maxrss_bytes": 26230784.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.04427462500000012,
+       "user_s": 0.036626,
+       "sys_s": 0.008763,
+       "cpu_s": 0.045389,
+       "maxrss_bytes": 26181632.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.044927417000000025,
+       "user_s": 0.035981,
+       "sys_s": 0.010365,
+       "cpu_s": 0.046346,
+       "maxrss_bytes": 26198016.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.047305249999999965,
+       "user_s": 0.037926,
+       "sys_s": 0.010995999999999999,
+       "cpu_s": 0.048922,
+       "maxrss_bytes": 26230784.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.04600562499999983,
+       "user_s": 0.037165,
+       "sys_s": 0.009637,
+       "cpu_s": 0.046801999999999996,
+       "maxrss_bytes": 26214400.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.045264146000000005,
+     "min_wall_s": 0.04290358299999997,
+     "max_wall_s": 0.05094233300000006,
+     "median_cpu_s": 0.0465525,
+     "peak_rss_mb": 25.015625
+    }
+   ]
+  },
+  {
+   "case": "1 h mono, 16-bit 44.1 kHz (318 MB), 2000 pixels",
+   "runs": 10,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-wave (all cores)",
+     "argv": "./blood-wave $DATA/wave/h1.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/b.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.04186954200000059,
+       "user_s": 0.138816,
+       "sys_s": 0.035064,
+       "cpu_s": 0.17387999999999998,
+       "maxrss_bytes": 8650752.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.030068624999998406,
+       "user_s": 0.131259,
+       "sys_s": 0.034665999999999995,
+       "cpu_s": 0.165925,
+       "maxrss_bytes": 10207232.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03508191699999941,
+       "user_s": 0.132299,
+       "sys_s": 0.033535999999999996,
+       "cpu_s": 0.165835,
+       "maxrss_bytes": 10747904.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.031469707999999486,
+       "user_s": 0.13891799999999999,
+       "sys_s": 0.03576,
+       "cpu_s": 0.174678,
+       "maxrss_bytes": 8929280.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03441850000000102,
+       "user_s": 0.127798,
+       "sys_s": 0.034769,
+       "cpu_s": 0.162567,
+       "maxrss_bytes": 9437184.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03174495800000443,
+       "user_s": 0.13516999999999998,
+       "sys_s": 0.035040999999999996,
+       "cpu_s": 0.17021099999999997,
+       "maxrss_bytes": 8650752.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03418312499999843,
+       "user_s": 0.138394,
+       "sys_s": 0.034436999999999995,
+       "cpu_s": 0.17283099999999998,
+       "maxrss_bytes": 8896512.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03187795800000259,
+       "user_s": 0.134938,
+       "sys_s": 0.034746,
+       "cpu_s": 0.169684,
+       "maxrss_bytes": 9682944.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03086600000000317,
+       "user_s": 0.131858,
+       "sys_s": 0.034164,
+       "cpu_s": 0.166022,
+       "maxrss_bytes": 9158656.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.02979125000000238,
+       "user_s": 0.131661,
+       "sys_s": 0.033955,
+       "cpu_s": 0.16561599999999999,
+       "maxrss_bytes": 9682944.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.03181145800000351,
+     "min_wall_s": 0.02979125000000238,
+     "max_wall_s": 0.04186954200000059,
+     "median_cpu_s": 0.167853,
+     "peak_rss_mb": 10.25
+    },
+    {
+     "name": "blood-wave (1 thread)",
+     "argv": "./blood-wave $DATA/wave/h1.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/b1.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.13953470799999934,
+       "user_s": 0.10088699999999999,
+       "sys_s": 0.027707,
+       "cpu_s": 0.12859399999999999,
+       "maxrss_bytes": 3588096.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.12457025000000144,
+       "user_s": 0.094636,
+       "sys_s": 0.023429,
+       "cpu_s": 0.118065,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.12346662499999894,
+       "user_s": 0.095247,
+       "sys_s": 0.023201,
+       "cpu_s": 0.118448,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.11663716700000037,
+       "user_s": 0.089945,
+       "sys_s": 0.022564999999999998,
+       "cpu_s": 0.11251,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1142167090000008,
+       "user_s": 0.087908,
+       "sys_s": 0.021995,
+       "cpu_s": 0.109903,
+       "maxrss_bytes": 3866624.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.11680612499999654,
+       "user_s": 0.090969,
+       "sys_s": 0.021852999999999997,
+       "cpu_s": 0.11282199999999999,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1292815000000047,
+       "user_s": 0.09645,
+       "sys_s": 0.025896,
+       "cpu_s": 0.122346,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.11519195799999693,
+       "user_s": 0.08925799999999999,
+       "sys_s": 0.022459,
+       "cpu_s": 0.11171699999999998,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.11403966600000359,
+       "user_s": 0.088644,
+       "sys_s": 0.022028,
+       "cpu_s": 0.11067199999999999,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.11404795799999334,
+       "user_s": 0.088193,
+       "sys_s": 0.022174,
+       "cpu_s": 0.11036699999999999,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.11672164599999846,
+     "min_wall_s": 0.11403966600000359,
+     "max_wall_s": 0.13953470799999934,
+     "median_cpu_s": 0.11266599999999999,
+     "peak_rss_mb": 3.6875
+    },
+    {
+     "name": "python wave + audioop",
+     "argv": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 ./benchmarks/competitors/py_wave.py $DATA/wave/h1.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/p.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.15014966700000087,
+       "user_s": 0.102531,
+       "sys_s": 0.036025999999999996,
+       "cpu_s": 0.13855699999999999,
+       "maxrss_bytes": 11255808.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1289024999999988,
+       "user_s": 0.09640499999999999,
+       "sys_s": 0.028325999999999997,
+       "cpu_s": 0.12473099999999998,
+       "maxrss_bytes": 10862592.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.13050741700000046,
+       "user_s": 0.095958,
+       "sys_s": 0.029515999999999997,
+       "cpu_s": 0.125474,
+       "maxrss_bytes": 10911744.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.12664424999999824,
+       "user_s": 0.093446,
+       "sys_s": 0.028141,
+       "cpu_s": 0.121587,
+       "maxrss_bytes": 11075584.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1284597500000011,
+       "user_s": 0.094063,
+       "sys_s": 0.028761,
+       "cpu_s": 0.12282399999999999,
+       "maxrss_bytes": 10993664.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.13833600000000246,
+       "user_s": 0.098963,
+       "sys_s": 0.031696,
+       "cpu_s": 0.130659,
+       "maxrss_bytes": 11255808.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.17673912499999744,
+       "user_s": 0.110372,
+       "sys_s": 0.039649,
+       "cpu_s": 0.150021,
+       "maxrss_bytes": 11059200.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.13799579200000522,
+       "user_s": 0.098316,
+       "sys_s": 0.032095,
+       "cpu_s": 0.130411,
+       "maxrss_bytes": 10813440.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.12744441699999953,
+       "user_s": 0.094718,
+       "sys_s": 0.028652,
+       "cpu_s": 0.12337,
+       "maxrss_bytes": 11075584.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.12864049999999594,
+       "user_s": 0.094426,
+       "sys_s": 0.028593,
+       "cpu_s": 0.12301899999999999,
+       "maxrss_bytes": 11059200.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.12970495849999963,
+     "min_wall_s": 0.12664424999999824,
+     "max_wall_s": 0.17673912499999744,
+     "median_cpu_s": 0.1251025,
+     "peak_rss_mb": 10.734375
+    },
+    {
+     "name": "python pure",
+     "argv": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 ./benchmarks/competitors/py_wave.py $DATA/wave/h1.wav --width 2000 --pure -o $TMP/bwave-bench-1tovjh0w/pp.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 4.119570499999998,
+       "user_s": 3.899806,
+       "sys_s": 0.09494799999999999,
+       "cpu_s": 3.994754,
+       "maxrss_bytes": 18513920.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 3.972836708000001,
+       "user_s": 3.7474629999999998,
+       "sys_s": 0.098352,
+       "cpu_s": 3.845815,
+       "maxrss_bytes": 18464768.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.354009791999999,
+       "user_s": 4.086033,
+       "sys_s": 0.102725,
+       "cpu_s": 4.188758,
+       "maxrss_bytes": 18432000.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.129927500000001,
+       "user_s": 3.8933649999999997,
+       "sys_s": 0.09923499999999999,
+       "cpu_s": 3.9926,
+       "maxrss_bytes": 18694144.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.224225624999995,
+       "user_s": 3.989281,
+       "sys_s": 0.095592,
+       "cpu_s": 4.084873,
+       "maxrss_bytes": 17645568.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 6.514761667000002,
+       "user_s": 5.068523,
+       "sys_s": 0.192595,
+       "cpu_s": 5.261118,
+       "maxrss_bytes": 18726912.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 8.825406583000003,
+       "user_s": 5.156045,
+       "sys_s": 0.166187,
+       "cpu_s": 5.322232,
+       "maxrss_bytes": 18448384.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.563492000000004,
+       "user_s": 4.144242,
+       "sys_s": 0.10797999999999999,
+       "cpu_s": 4.252222000000001,
+       "maxrss_bytes": 18677760.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.1537549170000005,
+       "user_s": 3.89895,
+       "sys_s": 0.09723699999999999,
+       "cpu_s": 3.996187,
+       "maxrss_bytes": 18710528.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.120473416000003,
+       "user_s": 3.919504,
+       "sys_s": 0.08895299999999999,
+       "cpu_s": 4.008457,
+       "maxrss_bytes": 18432000.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 4.188990270999998,
+     "min_wall_s": 3.972836708000001,
+     "max_wall_s": 8.825406583000003,
+     "median_cpu_s": 4.046665,
+     "peak_rss_mb": 17.859375
+    },
+    {
+     "name": "ffmpeg showwavespic (PNG)",
+     "argv": "ffmpeg -nostdin -loglevel error -y -i $DATA/wave/h1.wav -filter_complex showwavespic=s=2000x200 -frames:v 1 $TMP/bwave-bench-1tovjh0w/f.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.3880640829999997,
+       "user_s": 0.33074,
+       "sys_s": 0.215769,
+       "cpu_s": 0.5465089999999999,
+       "maxrss_bytes": 374816768.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.37028558300000114,
+       "user_s": 0.32018599999999997,
+       "sys_s": 0.214416,
+       "cpu_s": 0.534602,
+       "maxrss_bytes": 374915072.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.4142001250000007,
+       "user_s": 0.34719,
+       "sys_s": 0.22466599999999998,
+       "cpu_s": 0.5718559999999999,
+       "maxrss_bytes": 374898688.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.419162416999999,
+       "user_s": 0.341786,
+       "sys_s": 0.231256,
+       "cpu_s": 0.5730419999999999,
+       "maxrss_bytes": 374898688.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.4439067090000002,
+       "user_s": 0.35108999999999996,
+       "sys_s": 0.255258,
+       "cpu_s": 0.6063479999999999,
+       "maxrss_bytes": 374833152.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5168317919999978,
+       "user_s": 0.37816299999999997,
+       "sys_s": 0.267399,
+       "cpu_s": 0.645562,
+       "maxrss_bytes": 374931456.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.457638750000001,
+       "user_s": 0.35747199999999996,
+       "sys_s": 0.263281,
+       "cpu_s": 0.6207529999999999,
+       "maxrss_bytes": 374849536.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.44115491699999865,
+       "user_s": 0.350792,
+       "sys_s": 0.24137999999999998,
+       "cpu_s": 0.5921719999999999,
+       "maxrss_bytes": 374800384.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.38601908300000076,
+       "user_s": 0.334842,
+       "sys_s": 0.215997,
+       "cpu_s": 0.550839,
+       "maxrss_bytes": 374915072.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.4095419579999984,
+       "user_s": 0.336847,
+       "sys_s": 0.23404899999999998,
+       "cpu_s": 0.570896,
+       "maxrss_bytes": 374849536.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.41668127099999985,
+     "min_wall_s": 0.37028558300000114,
+     "max_wall_s": 0.5168317919999978,
+     "median_cpu_s": 0.572449,
+     "peak_rss_mb": 357.5625
+    }
+   ]
+  },
+  {
+   "case": "10 h mono, 16-bit 44.1 kHz (3,175 MB), 2000 pixels",
+   "runs": 5,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-wave (all cores)",
+     "argv": "./blood-wave $DATA/wave/h10.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/b.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.2962055419999956,
+       "user_s": 1.351459,
+       "sys_s": 0.33225299999999997,
+       "cpu_s": 1.6837119999999999,
+       "maxrss_bytes": 9420800.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.35647887500000763,
+       "user_s": 1.287428,
+       "sys_s": 0.383544,
+       "cpu_s": 1.670972,
+       "maxrss_bytes": 7372800.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.32033412499998803,
+       "user_s": 1.365555,
+       "sys_s": 0.358544,
+       "cpu_s": 1.724099,
+       "maxrss_bytes": 8617984.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2969715419999943,
+       "user_s": 1.372192,
+       "sys_s": 0.304954,
+       "cpu_s": 1.677146,
+       "maxrss_bytes": 9191424.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.29438583300000687,
+       "user_s": 1.409648,
+       "sys_s": 0.31202799999999997,
+       "cpu_s": 1.721676,
+       "maxrss_bytes": 10485760.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.2969715419999943,
+     "min_wall_s": 0.29438583300000687,
+     "max_wall_s": 0.35647887500000763,
+     "median_cpu_s": 1.6837119999999999,
+     "peak_rss_mb": 10.0
+    },
+    {
+     "name": "blood-wave (1 thread)",
+     "argv": "./blood-wave $DATA/wave/h10.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/b1.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 1.1843040410000043,
+       "user_s": 0.9276329999999999,
+       "sys_s": 0.220604,
+       "cpu_s": 1.148237,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.249038750000011,
+       "user_s": 0.911508,
+       "sys_s": 0.23929399999999998,
+       "cpu_s": 1.1508019999999999,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.2549185419999986,
+       "user_s": 0.946473,
+       "sys_s": 0.231936,
+       "cpu_s": 1.178409,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.1723459580000082,
+       "user_s": 0.91372,
+       "sys_s": 0.218295,
+       "cpu_s": 1.132015,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.159688250000002,
+       "user_s": 0.908546,
+       "sys_s": 0.220137,
+       "cpu_s": 1.1286829999999999,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 1.1843040410000043,
+     "min_wall_s": 1.159688250000002,
+     "max_wall_s": 1.2549185419999986,
+     "median_cpu_s": 1.148237,
+     "peak_rss_mb": 3.40625
+    },
+    {
+     "name": "python wave + audioop",
+     "argv": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 ./benchmarks/competitors/py_wave.py $DATA/wave/h10.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/p.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 1.1237056669999959,
+       "user_s": 0.8135859999999999,
+       "sys_s": 0.268287,
+       "cpu_s": 1.0818729999999999,
+       "maxrss_bytes": 16809984.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.2040547499999974,
+       "user_s": 0.815048,
+       "sys_s": 0.27636,
+       "cpu_s": 1.091408,
+       "maxrss_bytes": 16596992.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.0880189159999958,
+       "user_s": 0.8067059999999999,
+       "sys_s": 0.24548499999999998,
+       "cpu_s": 1.0521909999999999,
+       "maxrss_bytes": 16793600.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.1441137080000061,
+       "user_s": 0.817591,
+       "sys_s": 0.272094,
+       "cpu_s": 1.089685,
+       "maxrss_bytes": 16531456.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.0600946670000013,
+       "user_s": 0.79579,
+       "sys_s": 0.24015899999999998,
+       "cpu_s": 1.035949,
+       "maxrss_bytes": 16793600.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 1.1237056669999959,
+     "min_wall_s": 1.0600946670000013,
+     "max_wall_s": 1.2040547499999974,
+     "median_cpu_s": 1.0818729999999999,
+     "peak_rss_mb": 16.03125
+    },
+    {
+     "name": "ffmpeg showwavespic (PNG)",
+     "argv": "ffmpeg -nostdin -loglevel error -y -i $DATA/wave/h10.wav -filter_complex showwavespic=s=2000x200 -frames:v 1 $TMP/bwave-bench-1tovjh0w/f.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 5.850754457999997,
+       "user_s": 3.456347,
+       "sys_s": 3.565915,
+       "cpu_s": 7.022262,
+       "maxrss_bytes": 3552395264.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 6.862712584000008,
+       "user_s": 3.602461,
+       "sys_s": 3.666636,
+       "cpu_s": 7.269097,
+       "maxrss_bytes": 3552657408.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 5.316275833999995,
+       "user_s": 3.376756,
+       "sys_s": 3.138557,
+       "cpu_s": 6.515313,
+       "maxrss_bytes": 3551412224.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 3.562006832999998,
+       "user_s": 2.998398,
+       "sys_s": 2.1680989999999998,
+       "cpu_s": 5.166497,
+       "maxrss_bytes": 3555082240.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.169542583000009,
+       "user_s": 3.046447,
+       "sys_s": 2.543175,
+       "cpu_s": 5.589622,
+       "maxrss_bytes": 3551313920.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 5.316275833999995,
+     "min_wall_s": 3.562006832999998,
+     "max_wall_s": 6.862712584000008,
+     "median_cpu_s": 6.515313,
+     "peak_rss_mb": 3390.390625
+    }
+   ]
+  },
+  {
+   "case": "1 h stereo, 16-bit 44.1 kHz (635 MB), 2000 pixels",
+   "runs": 5,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-wave (all cores)",
+     "argv": "./blood-wave $DATA/wave/h1s.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/b.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.2611638329999977,
+       "user_s": 0.28719,
+       "sys_s": 0.065191,
+       "cpu_s": 0.352381,
+       "maxrss_bytes": 8110080.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.09676849999999604,
+       "user_s": 0.285442,
+       "sys_s": 0.064884,
+       "cpu_s": 0.35032599999999997,
+       "maxrss_bytes": 8880128.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.07679066599999373,
+       "user_s": 0.291537,
+       "sys_s": 0.065723,
+       "cpu_s": 0.35726,
+       "maxrss_bytes": 9437184.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.07279675000000907,
+       "user_s": 0.257637,
+       "sys_s": 0.058110999999999996,
+       "cpu_s": 0.31574800000000003,
+       "maxrss_bytes": 8880128.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.07101316600000018,
+       "user_s": 0.298765,
+       "sys_s": 0.06408799999999999,
+       "cpu_s": 0.362853,
+       "maxrss_bytes": 8650752.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.07679066599999373,
+     "min_wall_s": 0.07101316600000018,
+     "max_wall_s": 0.2611638329999977,
+     "median_cpu_s": 0.352381,
+     "peak_rss_mb": 9.0
+    },
+    {
+     "name": "blood-wave (1 thread)",
+     "argv": "./blood-wave $DATA/wave/h1s.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/b1.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.7009376670000051,
+       "user_s": 0.23899399999999998,
+       "sys_s": 0.052128,
+       "cpu_s": 0.291122,
+       "maxrss_bytes": 3866624.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2486836250000124,
+       "user_s": 0.19833299999999998,
+       "sys_s": 0.043727999999999996,
+       "cpu_s": 0.24206099999999997,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.26693287500000906,
+       "user_s": 0.203317,
+       "sys_s": 0.047649,
+       "cpu_s": 0.250966,
+       "maxrss_bytes": 3620864.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2586210829999942,
+       "user_s": 0.20307899999999998,
+       "sys_s": 0.045170999999999996,
+       "cpu_s": 0.24824999999999997,
+       "maxrss_bytes": 3571712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2427957499999991,
+       "user_s": 0.194762,
+       "sys_s": 0.042144,
+       "cpu_s": 0.236906,
+       "maxrss_bytes": 3850240.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.2586210829999942,
+     "min_wall_s": 0.2427957499999991,
+     "max_wall_s": 0.7009376670000051,
+     "median_cpu_s": 0.24824999999999997,
+     "peak_rss_mb": 3.6875
+    },
+    {
+     "name": "python wave + audioop",
+     "argv": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 ./benchmarks/competitors/py_wave.py $DATA/wave/h1s.wav --width 2000 -o $TMP/bwave-bench-1tovjh0w/p.json",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.31883295800000155,
+       "user_s": 0.24642399999999998,
+       "sys_s": 0.053708,
+       "cpu_s": 0.30013199999999995,
+       "maxrss_bytes": 11190272.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.3010451250000017,
+       "user_s": 0.24229599999999998,
+       "sys_s": 0.049985999999999996,
+       "cpu_s": 0.292282,
+       "maxrss_bytes": 11419648.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.807561542000002,
+       "user_s": 0.327953,
+       "sys_s": 0.07720199999999999,
+       "cpu_s": 0.405155,
+       "maxrss_bytes": 11649024.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.29467920899999456,
+       "user_s": 0.24076699999999998,
+       "sys_s": 0.047342999999999996,
+       "cpu_s": 0.28811,
+       "maxrss_bytes": 11403264.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2777235410000003,
+       "user_s": 0.226516,
+       "sys_s": 0.045369,
+       "cpu_s": 0.271885,
+       "maxrss_bytes": 11403264.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.3010451250000017,
+     "min_wall_s": 0.2777235410000003,
+     "max_wall_s": 0.807561542000002,
+     "median_cpu_s": 0.292282,
+     "peak_rss_mb": 11.109375
+    },
+    {
+     "name": "ffmpeg showwavespic (PNG)",
+     "argv": "ffmpeg -nostdin -loglevel error -y -i $DATA/wave/h1s.wav -filter_complex showwavespic=s=2000x200 -frames:v 1 $TMP/bwave-bench-1tovjh0w/f.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.5412852919999978,
+       "user_s": 0.433272,
+       "sys_s": 0.297545,
+       "cpu_s": 0.730817,
+       "maxrss_bytes": 694140928.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.49107891699999584,
+       "user_s": 0.423,
+       "sys_s": 0.292937,
+       "cpu_s": 0.715937,
+       "maxrss_bytes": 694157312.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.7401030839999976,
+       "user_s": 0.5512389999999999,
+       "sys_s": 0.383194,
+       "cpu_s": 0.9344329999999998,
+       "maxrss_bytes": 694059008.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5421046670000038,
+       "user_s": 0.450829,
+       "sys_s": 0.30537,
+       "cpu_s": 0.756199,
+       "maxrss_bytes": 694124544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5082858330000022,
+       "user_s": 0.422008,
+       "sys_s": 0.27810599999999996,
+       "cpu_s": 0.7001139999999999,
+       "maxrss_bytes": 694140928.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.5412852919999978,
+     "min_wall_s": 0.49107891699999584,
+     "max_wall_s": 0.7401030839999976,
+     "median_cpu_s": 0.730817,
+     "peak_rss_mb": 662.0
+    }
+   ]
+  }
+ ]
+}

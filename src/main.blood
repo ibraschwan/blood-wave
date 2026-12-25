@@ -1,0 +1,245 @@
+/// `blood-wave INPUT.wav [-o OUT] [--format json|dat|svg] [--width W | --zoom N] [--bits 8|16]
+/// [--split-channels] [--height H] [--color C] [--info]`
+namespace bwave
+
+pub const USAGE: str = "usage: blood-wave INPUT.wav [-o OUT] [--format json|dat|svg] [--width W | --zoom N] [--bits 8|16] [--split-channels] [--height H] [--color C] [--info]\n"
+
+pub struct Cli {
+    pub input: str,
+    pub output: str,
+    pub format: str,
+    pub width: u64,
+    pub zoom: u64,
+    pub bits: u64,
+    pub split: bool,
+    pub height: u64,
+    pub color: str,
+    pub info: bool,
+}
+
+@derive(Copy, Show)
+pub struct Usage { pub code: u8 }
+
+fn num(s: str) -> u64 fails { Usage } {
+    let b: [u8] = s
+    if b.len() == 0 || b.len() > 12 { fail Usage { code: 2 } }
+    let v: u64 = 0
+    for c in b {
+        if c < '0' || c > '9' { fail Usage { code: 2 } }
+        v = v * 10 + (c - '0').to_u64()
+    }
+    v
+}
+
+pub fn parse_cli(args: Vec<str>) -> Cli fails { Usage } {
+    let c = Cli { input: "", output: "", format: "", width: 0, zoom: 0, bits: 16, split: false, height: 200, color: "#3b82f6", info: false }
+    let i: u64 = 0
+    while i < args.len() {
+        let a = args[i]
+        if a == "-h" || a == "--help" { fail Usage { code: 0 } }
+        else if a == "--split-channels" { c.split = true }
+        else if a == "--info" { c.info = true }
+        else if a == "-o" || a == "--output" || a == "--format" || a == "--width" || a == "--zoom" || a == "--bits" || a == "--height" || a == "--color" {
+            if i + 1 >= args.len() { fail Usage { code: 2 } }
+            let v = args[i + 1]
+            if a == "-o" || a == "--output" { c.output = v.clone() }
+            else if a == "--format" {
+                if v != "json" && v != "dat" && v != "svg" { fail Usage { code: 2 } }
+                c.format = v.clone()
+            } else if a == "--width" { c.width = num(v)? }
+            else if a == "--zoom" { c.zoom = num(v)? }
+            else if a == "--bits" {
+                c.bits = num(v)?
+                if c.bits != 8 && c.bits != 16 { fail Usage { code: 2 } }
+            } else if a == "--height" { c.height = num(v)? }
+            else {
+                for ch in std.bytes.of_str(v) {
+                    let ok = (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '#'
+                    if !ok { fail Usage { code: 2 } }
+                }
+                c.color = v.clone()
+            }
+            i += 1
+        } else if c.input.is_empty() && !a.starts_with("-") { c.input = a.clone() }
+        else { fail Usage { code: 2 } }
+        i += 1
+    }
+    if c.input.is_empty() { fail Usage { code: 2 } }
+    if c.width > 0 && c.zoom > 0 { fail Usage { code: 2 } }
+    if c.height < 2 || c.height > 100000 { fail Usage { code: 2 } }
+    if c.format.is_empty() {
+        c.format = if c.output.ends_with(".svg") { "svg" } else if c.output.ends_with(".dat") { "dat" } else { "json" }
+    }
+    c
+}
+
+/// Samples per pixel: `--zoom`, or enough to fit `--width` pixels, or 256 (audiowaveform's default).
+pub fn samples_per_pixel(c: Cli, frames: u64) -> u64 {
+    if c.zoom > 0 { return c.zoom }
+    if c.width > 0 { return std.num.max((frames + c.width - 1) / c.width, 1) }
+    256
+}
+
+/// 16-bit scale to the output scale (`/ 256`, rounding toward zero, for 8 bits).
+fn scaled(v: i32, bits: u64) -> i32 { if bits == 8 { v / 256 } else { v } }
+
+/// Output sink: stdout or a file, written in 1 MiB pieces.
+pub struct Sink {
+    pub buf: std.bytes.Bytes,
+    pub path: str,
+    pub started: bool,
+}
+
+fn flush(mut k: Sink, force: bool) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    if !force && k.buf.len() < 1048576 { return }
+    if k.path.is_empty() {
+        std.sys.Stdio.write_out(k.buf)?
+    } else {
+        let fd = std.sys.Fs.open(k.path, if k.started { std.sys.OpenHow.Append } else { std.sys.OpenHow.Truncate })?
+        let r = try std.sys.Fs.write_all(fd, k.buf)
+        std.sys.Fs.close_quiet(move fd)
+        r?
+    }
+    k.started = true
+    k.buf.clear()
+}
+
+pub fn write_json(p: Peaks, w: Wav, bits: u64, mut k: Sink) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    k.buf.push_str("{\"version\":2,\"channels\":${p.channels},\"sample_rate\":${w.sample_rate},\"samples_per_pixel\":${p.spp},\"bits\":$bits,\"length\":${p.pixels},\"data\":[")
+    let n = p.data.len()
+    for i in 0..n {
+        if i > 0 { k.buf.push_byte(',') }
+        let v = scaled(p.data[i].to_i32(), bits)
+        if v < 0 {
+            k.buf.push_byte('-')
+            k.buf.push_u64((0 - v).to_u64())
+        } else { k.buf.push_u64(v.to_u64()) }
+        if (i & 4095) == 0 { flush(mut k, false)? }
+    }
+    k.buf.push_str("]}\n")
+    flush(mut k, true)?
+}
+
+/// audiowaveform's binary format, version 2: a 24-byte header, then 8- or 16-bit little-endian
+/// samples.
+pub fn write_dat(p: Peaks, w: Wav, bits: u64, mut k: Sink) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    k.buf.push_u32_le(2)
+    k.buf.push_u32_le(if bits == 8 { 1 } else { 0 })
+    k.buf.push_u32_le(w.sample_rate.to_u32())
+    k.buf.push_u32_le(p.spp.to_u32())
+    k.buf.push_u32_le(p.pixels.to_u32())
+    k.buf.push_u32_le(p.channels.to_u32())
+    let n = p.data.len()
+    for i in 0..n {
+        let v = scaled(p.data[i].to_i32(), bits)
+        if bits == 8 { k.buf.push_byte((v & 255).to_u8()) } else { k.buf.push_u16_le((v & 65535).to_u16()) }
+        if (i & 65535) == 0 { flush(mut k, false)? }
+    }
+    flush(mut k, true)?
+}
+
+/// Tenths, as text.
+fn push_tenths(mut b: std.bytes.Bytes, t: i64) {
+    if t < 0 { b.push_byte('-') }
+    let a = if t < 0 { (0 - t).to_u64() } else { t.to_u64() }
+    b.push_u64(a / 10)
+    if a % 10 != 0 {
+        b.push_byte('.')
+        b.push_u64(a % 10)
+    }
+}
+
+/// An SVG with one lane per output channel: a vertical line per pixel from max to min.
+pub fn write_svg(p: Peaks, height: u64, color: str, mut k: Sink) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    k.buf.push_str("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${p.pixels}\" height=\"$height\" viewBox=\"0 0 ${p.pixels} $height\" preserveAspectRatio=\"none\">\n")
+    let lane = height.to_i64() * 10 / p.channels.to_i64()
+    for c in 0..p.channels {
+        k.buf.push_str("<path fill=\"none\" stroke=\"$color\" stroke-width=\"1\" d=\"")
+        let mid = lane * c.to_i64() + lane / 2
+        let half = lane / 2
+        for x in 0..p.pixels {
+            let at = (x * p.channels + c) * 2
+            let lo = p.data[at].to_i64()
+            let hi = p.data[at + 1].to_i64()
+            let top = mid - hi * half / 32768
+            let bot = mid - lo * half / 32768
+            // at least half a pixel tall, so silence still shows as a line
+            let bot2 = if bot - top < 5 { top + 5 } else { bot }
+            k.buf.push_byte('M')
+            k.buf.push_u64(x)
+            k.buf.push_str(".5 ")
+            push_tenths(mut k.buf, top)
+            k.buf.push_byte('V')
+            push_tenths(mut k.buf, bot2)
+            if (x & 4095) == 0 { flush(mut k, false)? }
+        }
+        k.buf.push_str("\"/>\n")
+    }
+    k.buf.push_str("</svg>\n")
+    flush(mut k, true)?
+}
+
+fn kind_name(k: Kind) -> str {
+    match k {
+        Kind.U8 => "8-bit PCM",
+        Kind.S16 => "16-bit PCM",
+        Kind.S24 => "24-bit PCM",
+        Kind.S32 => "32-bit PCM",
+        Kind.F32 => "32-bit float",
+        Kind.F64 => "64-bit float",
+    }
+}
+
+/// Reads the header of `path`: up to 1 MiB from the start.
+pub fn read_header(path: str) -> Wav needs { std.sys.Fs } fails { std.sys.IoError, Bad } {
+    let st = std.sys.Fs.stat(path)?
+    let fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?
+    let head = std.bytes.Bytes.with_capacity(1048576)
+    let r = try std.sys.Fs.read_at(fd, 0, 1048576, mut head)
+    std.sys.Fs.close_quiet(move fd)
+    let _ = r?
+    parse_wav(head.view_of(), st.len)?
+}
+
+pub fn run(c: Cli) needs { std.sys.Fs, std.sys.Stdio, std.os.Libc, std.tasks.Tasks } fails { std.sys.IoError, Bad } {
+    let w = read_header(c.input)?
+    let spp = samples_per_pixel(c, w.frames)
+    let k = Sink { buf: std.bytes.Bytes.with_capacity(1100000), path: c.output.clone(), started: false }
+    if c.info {
+        let secs = if w.sample_rate > 0 { w.frames * 1000 / w.sample_rate } else { 0 }
+        k.buf.push_str("format:       ${kind_name(w.kind)}\nchannels:     ${w.channels}\nsample rate:  ${w.sample_rate} Hz\nframes:       ${w.frames}\nduration:     ${secs / 1000}.")
+        let ms = secs % 1000
+        if ms < 100 { k.buf.push_byte('0') }
+        if ms < 10 { k.buf.push_byte('0') }
+        k.buf.push_str("${ms} s\ndata offset:  ${w.data_offset}\n")
+        flush(mut k, true)?
+        return
+    }
+    if w.frames == 0 { fail Bad { msg: "no audio frames" } }
+    let p = compute(c.input, w, spp, c.split)?
+    if c.format == "dat" { write_dat(p, w, c.bits, mut k)? }
+    else if c.format == "svg" { write_svg(p, c.height, c.color, mut k)? }
+    else { write_json(p, w, c.bits, mut k)? }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.os.Libc } {
+    let c = parse_cli(std.os.args()) catch {
+        Usage { code } => {
+            if code == 0 { std.sys.Stdio.write_out(USAGE) catch { std.sys.IoError { .. } => { return 2 } } } else { std.sys.Stdio.eprintln(USAGE.trim()) }
+            return code
+        },
+    }
+    try {
+        provide { std.tasks.PoolTasks } { run(c)? }
+        0
+    } catch {
+        std.sys.IoError { path, kind } => {
+            std.sys.Stdio.eprintln("blood-wave: $path: $kind")
+            2
+        },
+        Bad { msg } => {
+            std.sys.Stdio.eprintln("blood-wave: ${c.input}: $msg")
+            2
+        },
+    }
+}

@@ -1,0 +1,248 @@
+/// Min/max peaks per pixel, computed in parallel over pixel ranges with constant memory.
+namespace bwave
+
+/// Bytes read per `pread` in each worker.
+pub const READ_CHUNK: u64 = 262144
+
+/// One worker's share: pixels `px0..px1` of the file at `path`.
+pub struct Job {
+    pub path: str,
+    pub wav: Wav,
+    pub spp: u64,
+    pub split: bool,
+    pub px0: u64,
+    pub px1: u64,
+}
+
+/// A worker's result: `(min, max)` pairs, pixel-major then channel, in 16-bit scale.
+pub struct Part {
+    pub data: Vec<i32>,
+    pub error: str,
+}
+
+fn s16_at(b: [u8], at: u64) -> i32 {
+    let v = b[at].to_i32() | (b[at + 1].to_i32() << 8)
+    if v >= 32768 { v - 65536 } else { v }
+}
+
+/// Converts a float sample to the 16-bit scale: `x × 32767`, rounded half away from zero, clamped.
+pub fn float_to_16(x: f64) -> i32 {
+    if x.is_nan() { return 0 }
+    let y = std.f64.round(x * 32767.0)
+    if y >= 32767.0 { 32767 } else if y <= -32768.0 { -32768 } else { y.to_i32() }
+}
+
+/// Decodes `frames × channels` samples of `kind` from `b` into `out`, in the 16-bit scale:
+/// 8-bit is `(v - 128) << 8`; 24- and 32-bit are shifted right by 8 and 16 (rounding down).
+pub fn decode(b: [u8], kind: Kind, n: u64, mut out: [i32]) {
+    match kind {
+        Kind.S16 => { for i in 0..n { out[i] = s16_at(b, i * 2) } },
+        Kind.U8 => { for i in 0..n { out[i] = (b[i].to_i32() - 128) * 256 } },
+        Kind.S24 => {
+            for i in 0..n {
+                let at = i * 3
+                let v = b[at].to_i32() | (b[at + 1].to_i32() << 8) | (b[at + 2].to_i32() << 16)
+                let s = if v >= 8388608 { v - 16777216 } else { v }
+                out[i] = s >> 8
+            }
+        },
+        Kind.S32 => {
+            for i in 0..n {
+                let at = i * 4
+                let u = b[at].to_u32() | (b[at + 1].to_u32() << 8) | (b[at + 2].to_u32() << 16) | (b[at + 3].to_u32() << 24)
+                out[i] = (u >> 16).to_i32() - (if u >= 0x80000000u32 { 65536 } else { 0 })
+            }
+        },
+        Kind.F32 => {
+            for i in 0..n {
+                let at = i * 4
+                let u = b[at].to_u32() | (b[at + 1].to_u32() << 8) | (b[at + 2].to_u32() << 16) | (b[at + 3].to_u32() << 24)
+                out[i] = float_to_16(std.f32.from_bits(u).to_f64())
+            }
+        },
+        Kind.F64 => {
+            for i in 0..n {
+                let at = i * 8
+                let u: u64 = 0
+                for k in 0..8 { u = u | (b[at + k].to_u64() << (8 * k)) }
+                out[i] = float_to_16(std.f64.from_bits(u))
+            }
+        },
+    }
+}
+
+/// Number of output channels.
+pub fn out_channels(w: Wav, split: bool) -> u64 { if split { w.channels } else { 1 } }
+
+/// Runs one job: reads its frames in `READ_CHUNK` pieces and folds them into min/max pairs.
+pub fn run_job(j: Job) -> Part needs { std.os.Libc } {
+    let w = j.wav
+    let oc = out_channels(w, j.split)
+    let npx = j.px1 - j.px0
+    let data: Vec<i32> = Vec.filled(npx * oc * 2, 0i32)
+    let f0 = j.px0 * j.spp
+    let f1 = std.num.min(j.px1 * j.spp, w.frames)
+    if f0 >= f1 { return Part { data, error: "" } }
+    let opened = try std.os.open(j.path, std.os.O_RDONLY, 0)
+    let fd = match opened {
+        .Ok(fd) => fd,
+        .Err(e) => { return Part { data, error: "cannot open: $e" } },
+    }
+    let frames_per_read = std.num.max(READ_CHUNK / w.block_align, 1)
+    let buf: Vec<u8> = Vec.filled(frames_per_read * w.block_align, 0u8)
+    let dec: Vec<i32> = Vec.filled(frames_per_read * w.channels, 0i32)
+    let ch = w.channels
+    let chi = ch.to_i32()
+    // running min/max of the current pixel, per output channel
+    let lo: Vec<i32> = Vec.filled(oc, 32767i32)
+    let hi: Vec<i32> = Vec.filled(oc, -32768i32)
+    let px = j.px0
+    let left_in_px = j.spp
+    let f = f0
+    let error = ""
+    while f < f1 {
+        let nf = std.num.min(frames_per_read, f1 - f)
+        let want = nf * w.block_align
+        let off = w.data_offset + f * w.block_align
+        // read exactly `want` bytes (pread may return less)
+        let got: u64 = 0
+        while got < want {
+            let r = try fd.pread(mut buf[got..want], off + got)
+            match r {
+                .Ok(k) => {
+                    if k == 0 { break }
+                    got += k
+                },
+                .Err(e) => {
+                    error = "read failed: $e"
+                    break
+                },
+            }
+        }
+        if got < want {
+            if error.is_empty() { error = "file is shorter than its header says" }
+            break
+        }
+        // 16-bit mono and stereo (mixed) read the bytes directly; the rest decode first
+        let fused = w.kind == Kind.S16 && !j.split && ch <= 2
+        if !fused { decode(buf[0..want], w.kind, nf * ch, mut dec) }
+        let i: u64 = 0
+        while i < nf {
+            // frames of this pixel inside this read
+            let take = std.num.min(left_in_px, nf - i)
+            if j.split {
+                for c in 0..ch {
+                    let l = lo[c]
+                    let h = hi[c]
+                    for k in i..i + take {
+                        let v = dec[k * ch + c]
+                        if v < l { l = v }
+                        if v > h { h = v }
+                    }
+                    lo[c] = l
+                    hi[c] = h
+                }
+            } else if fused {
+                let l = lo[0]
+                let h = hi[0]
+                if ch == 1 {
+                    for k in i..i + take {
+                        let v = s16_at(buf, k * 2)
+                        if v < l { l = v }
+                        if v > h { h = v }
+                    }
+                } else {
+                    for k in i..i + take {
+                        let v = (s16_at(buf, k * 4) + s16_at(buf, k * 4 + 2)) / 2
+                        if v < l { l = v }
+                        if v > h { h = v }
+                    }
+                }
+                lo[0] = l
+                hi[0] = h
+            } else if ch == 1 {
+                let l = lo[0]
+                let h = hi[0]
+                for k in i..i + take {
+                    let v = dec[k]
+                    if v < l { l = v }
+                    if v > h { h = v }
+                }
+                lo[0] = l
+                hi[0] = h
+            } else {
+                let l = lo[0]
+                let h = hi[0]
+                for k in i..i + take {
+                    let sum: i32 = 0
+                    for c in 0..ch { sum += dec[k * ch + c] }
+                    let v = sum / chi
+                    if v < l { l = v }
+                    if v > h { h = v }
+                }
+                lo[0] = l
+                hi[0] = h
+            }
+            i += take
+            left_in_px -= take
+            if left_in_px == 0 {
+                let base = (px - j.px0) * oc * 2
+                for c in 0..oc {
+                    data[base + c * 2] = lo[c]
+                    data[base + c * 2 + 1] = hi[c]
+                    lo[c] = 32767
+                    hi[c] = -32768
+                }
+                px += 1
+                left_in_px = j.spp
+            }
+        }
+        f += nf
+    }
+    // a last, partial pixel
+    if left_in_px < j.spp && px < j.px1 {
+        let base = (px - j.px0) * oc * 2
+        for c in 0..oc {
+            data[base + c * 2] = lo[c]
+            data[base + c * 2 + 1] = hi[c]
+        }
+    }
+    std.os.close_quiet(move fd)
+    Part { data, error }
+}
+
+/// The peaks of the whole file: `pixels × out_channels` (min, max) pairs.
+pub struct Peaks {
+    pub pixels: u64,
+    pub channels: u64,
+    pub spp: u64,
+    /// 16-bit scale (min, max) pairs.
+    pub data: Vec<i16>,
+}
+
+/// Number of pixels for `frames` frames at `spp` samples per pixel (the last may be partial).
+pub fn pixel_count(frames: u64, spp: u64) -> u64 { (frames + spp - 1) / spp }
+
+/// Splits the pixels into jobs of at least `min_frames` frames each and runs them on the pool.
+pub fn compute(path: str, w: Wav, spp: u64, split: bool) -> Peaks needs { std.os.Libc, std.tasks.Tasks } fails { Bad } {
+    let pixels = pixel_count(w.frames, spp)
+    let oc = out_channels(w, split)
+    let workers = std.num.max(std.tasks.Tasks.width(), 1)
+    // aim for 4 jobs per worker, but no job under ~4 MiB of samples
+    let min_px = std.num.max((4194304 / w.block_align + spp - 1) / spp, 1)
+    let per = std.num.max((pixels + workers * 4 - 1) / std.num.max(workers * 4, 1), min_px)
+    let jobs: Vec<Job> = Vec.new()
+    let p: u64 = 0
+    while p < pixels {
+        let q = std.num.min(p + per, pixels)
+        jobs.push(Job { path: path.clone(), wav: w, spp, split, px0: p, px1: q })
+        p = q
+    }
+    let parts = std.tasks.par_map_dynamic(jobs, 1, run_job)
+    let data: Vec<i16> = Vec.with_capacity(pixels * oc * 2)
+    for part in parts {
+        if !part.error.is_empty() { fail Bad { msg: part.error.clone() } }
+        for v in part.data { data.push(v.to_i16()) }
+    }
+    Peaks { pixels, channels: oc, spp, data }
+}

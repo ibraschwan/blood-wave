@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""blood-wave benchmark: 2000-pixel min/max waveforms of the same WAV files.
+
+Usage: benchmarks/run [--data DIR] [--runs N] [--runs-large N] [--sets min1,h1,h10,h1s]
+Needs: ./blood-wave, python3 (3.12 or older: audioop), ffmpeg, Pillow (for the PNG check).
+Checked: blood-wave's peaks must equal the Python audioop script's peaks (and the pure-Python
+script's, where it runs). ffmpeg's showwavespic draws a PNG, not peak data, so only its size is
+checked; it's a "time to a waveform image" comparison, not an equal-output one.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import benchlib as bl  # noqa: E402
+
+NAMES = {"min1": "1 min mono", "h1": "1 h mono", "h10": "10 h mono", "h1s": "1 h stereo"}
+reference = {}
+off_by_one = {}
+
+
+def peaks_checker(path, ref_key, tol=0):
+    """`tol` allows a difference of 1 (audioop.tomono rounds the stereo average down, toward
+    minus infinity; blood-wave rounds toward zero). The count of such values is reported."""
+    def check(_):
+        got = json.load(open(path))["data"]
+        if ref_key not in reference:
+            reference[ref_key] = got
+            return ""
+        want = reference[ref_key]
+        if got == want:
+            return ""
+        if len(got) == len(want) and all(abs(x - y) <= tol for x, y in zip(got, want)):
+            off_by_one[ref_key] = (sum(1 for x, y in zip(got, want) if x != y), len(want))
+            return ""
+        diff = sum(1 for x, y in zip(got, want) if x != y) + abs(len(got) - len(want))
+        return f"{diff} of {len(want)} values differ from blood-wave's"
+    return check
+
+
+def png_checker(path, w, h):
+    def check(_):
+        try:
+            from PIL import Image
+        except ImportError:
+            return "" if os.path.getsize(path) > 100 else "no PNG"
+        im = Image.open(path)
+        return "" if im.size == (w, h) else f"PNG is {im.size}"
+    return check
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=os.environ.get("BENCH_DATA", os.path.join(HERE, "data")))
+    ap.add_argument("--runs", type=int, default=10)
+    ap.add_argument("--runs-large", type=int, default=5)
+    ap.add_argument("--sets", default="min1,h1,h10,h1s")
+    ap.add_argument("--timeout", type=float, default=600)
+    a = ap.parse_args()
+    subprocess.run([sys.executable, os.path.join(HERE, "generate-data"), a.data, "--sets", a.sets], check=True)
+    bw = os.path.join(ROOT, "blood-wave")
+    py = sys.executable
+    pyw = os.path.join(HERE, "competitors", "py_wave.py")
+    tmp = tempfile.mkdtemp(prefix="bwave-bench-")
+    o = lambda n: os.path.join(tmp, n)  # noqa: E731
+    cases = []
+    for s in a.sets.split(","):
+        src = os.path.join(a.data, f"{s}.wav")
+        mb = os.path.getsize(src) / 1e6
+        runs = a.runs if s in ("min1", "h1") else a.runs_large
+        # blood-wave first: its output is the reference the others are compared with
+        cmds = [
+            bl.Cmd("blood-wave (all cores)", [bw, src, "--width", "2000", "-o", o("b.json")], check=peaks_checker(o("b.json"), s), timeout_s=a.timeout),
+            bl.Cmd("blood-wave (1 thread)", [bw, src, "--width", "2000", "-o", o("b1.json")], env={"BLOOD_THREADS": "1"},
+                   check=peaks_checker(o("b1.json"), s), timeout_s=a.timeout),
+            bl.Cmd("python wave + audioop", [py, pyw, src, "--width", "2000", "-o", o("p.json")], check=peaks_checker(o("p.json"), s, 1 if s == "h1s" else 0), timeout_s=a.timeout),
+        ]
+        if s in ("min1", "h1"):
+            cmds.append(bl.Cmd("python pure", [py, pyw, src, "--width", "2000", "--pure", "-o", o("pp.json")],
+                               check=peaks_checker(o("pp.json"), s), timeout_s=a.timeout))
+        cmds.append(bl.Cmd("ffmpeg showwavespic (PNG)", ["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", src, "-filter_complex",
+                                                         "showwavespic=s=2000x200", "-frames:v", "1", o("f.png")],
+                           check=png_checker(o("f.png"), 2000, 200), timeout_s=a.timeout))
+        cases.append(bl.run_suite(f"{NAMES[s]}, 16-bit 44.1 kHz ({mb:,.0f} MB), 2000 pixels", cmds, runs=runs))
+    env = bl.environment({"ffmpeg": ["ffmpeg", "-version"]})
+    pre = ("Every tool reads the same WAV file from the page cache and writes a 2000-pixel waveform "
+           "to a file. blood-wave and the Python scripts write min/max JSON; their peaks were compared "
+           "value by value (`ok` = identical to blood-wave). ffmpeg's showwavespic draws a 2000×200 PNG "
+           "instead, so it does different work and only its image size was checked. audiowaveform and "
+           "numpy aren't installed and weren't measured. Peak RSS includes the whole process.\n")
+    for k, (n, total) in off_by_one.items():
+        pre += (f"\nOn {NAMES[k]}, {n} of {total} audioop values differ from blood-wave's by exactly 1: "
+                "audioop.tomono rounds the channel average toward minus infinity, blood-wave toward zero "
+                "(like integer division in C). The check allows ±1 there and nowhere else.\n")
+    bl.write_results(os.path.join(HERE, "results"), "blood-wave", env, cases, pre)
+    print("\nwrote benchmarks/results/latest.md")
+
+
+if __name__ == "__main__":
+    main()

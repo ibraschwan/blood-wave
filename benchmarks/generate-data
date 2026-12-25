@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Writes seeded 16-bit 44.1 kHz WAV files: mono 1 min, 1 h and 10 h, and stereo 1 h.
+A 61-second block of tones and noise is repeated with a different gain each time, so peaks vary.
+Usage: generate-data DIR [--sets min1,h1,h10,h1s]"""
+import argparse
+import audioop
+import math
+import os
+import random
+import struct
+import wave
+
+SETS = {"min1": (60, 1), "h1": (3600, 1), "h10": (36000, 1), "h1s": (3600, 2)}
+RATE = 44100
+
+
+def block(seed, channels):
+    r = random.Random(seed)
+    n = RATE * 61
+    out = []
+    for i in range(n):
+        env = 0.25 + 0.75 * (0.5 + 0.5 * math.sin(i * 2 * math.pi / (RATE * 7.3)))
+        for c in range(channels):
+            v = env * (0.6 * math.sin(i * 2 * math.pi * (220 + 110 * c) / RATE) + 0.25 * math.sin(i * 0.7317)) + r.uniform(-0.1, 0.1)
+            out.append(max(-32768, min(32767, int(v * 32767))))
+    return struct.pack(f"<{len(out)}h", *out)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("dir")
+    ap.add_argument("--sets", default="min1,h1,h10,h1s")
+    a = ap.parse_args()
+    os.makedirs(a.dir, exist_ok=True)
+    blocks = {}
+    for name in a.sets.split(","):
+        secs, ch = SETS[name]
+        path = os.path.join(a.dir, f"{name}.wav")
+        if os.path.exists(path):
+            continue
+        if ch not in blocks:
+            blocks[ch] = block(ch, ch)
+        base = blocks[ch]
+        r = random.Random(secs * 10 + ch)
+        total = secs * RATE * ch * 2
+        with wave.open(path + ".tmp", "wb") as w:
+            w.setnchannels(ch)
+            w.setsampwidth(2)
+            w.setframerate(RATE)
+            left = total
+            while left > 0:
+                piece = audioop.mul(base, 2, r.uniform(0.05, 1.0))
+                w.writeframes(piece[:left])
+                left -= min(left, len(piece))
+        os.rename(path + ".tmp", path)
+        print(f"wrote {path} ({os.path.getsize(path) / 1e6:.0f} MB)")
+
+
+if __name__ == "__main__":
+    main()

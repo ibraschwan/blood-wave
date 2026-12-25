@@ -1,0 +1,77 @@
+/// RIFF/WAVE header parsing: PCM 8/16/24/32-bit, IEEE float 32/64-bit, and
+/// WAVE_FORMAT_EXTENSIBLE with a PCM or float subformat.
+namespace bwave
+
+@derive(Copy, Eq, Show)
+pub enum Kind { U8, S16, S24, S32, F32, F64 }
+
+@derive(Copy, Show)
+pub struct Wav {
+    pub kind: Kind,
+    pub channels: u64,
+    pub sample_rate: u64,
+    pub bits: u64,
+    /// Bytes per frame (one sample of every channel).
+    pub block_align: u64,
+    /// Offset of the first sample byte in the file.
+    pub data_offset: u64,
+    /// Whole frames in the data chunk (a trailing partial frame is ignored).
+    pub frames: u64,
+}
+
+@derive(Show)
+pub struct Bad { pub msg: str }
+
+fn u16le(b: [u8], at: u64) -> u64 { b[at].to_u64() | (b[at + 1].to_u64() << 8) }
+fn u32le(b: [u8], at: u64) -> u64 { u16le(b, at) | (u16le(b, at + 2) << 16) }
+
+/// Parses the header in `head` (the first bytes of a file of `file_size` bytes). The data chunk
+/// must start inside `head`. A data size of 0 or 0xFFFFFFFF, or one past the end of the file
+/// (streams that were never finalised), is taken to run to the end of the file.
+pub fn parse_wav(head: [u8], file_size: u64) -> Wav fails { Bad } {
+    if head.len() < 12 || head[0..4] != std.bytes.of_str("RIFF") || head[8..12] != std.bytes.of_str("WAVE") {
+        fail Bad { msg: "not a RIFF/WAVE file" }
+    }
+    let at: u64 = 12
+    let have_fmt = false
+    let tag: u64 = 0
+    let channels: u64 = 0
+    let rate: u64 = 0
+    let align: u64 = 0
+    let bits: u64 = 0
+    loop {
+        if at + 8 > head.len() { fail Bad { msg: "no data chunk in the first 1 MiB" } }
+        let id = head[at..at + 4]
+        let size = u32le(head, at + 4)
+        let body = at + 8
+        if id == std.bytes.of_str("fmt ") {
+            if size < 16 || body + 16 > head.len() { fail Bad { msg: "short fmt chunk" } }
+            tag = u16le(head, body)
+            channels = u16le(head, body + 2)
+            rate = u32le(head, body + 4)
+            align = u16le(head, body + 12)
+            bits = u16le(head, body + 14)
+            if tag == 0xFFFE {
+                if size < 40 || body + 40 > head.len() { fail Bad { msg: "short WAVE_FORMAT_EXTENSIBLE chunk" } }
+                tag = u16le(head, body + 24)
+            }
+            have_fmt = true
+        } else if id == std.bytes.of_str("data") {
+            if !have_fmt { fail Bad { msg: "data chunk before fmt chunk" } }
+            let kind = if tag == 1 && bits == 8 { Kind.U8 }
+                else if tag == 1 && bits == 16 { Kind.S16 }
+                else if tag == 1 && bits == 24 { Kind.S24 }
+                else if tag == 1 && bits == 32 { Kind.S32 }
+                else if tag == 3 && bits == 32 { Kind.F32 }
+                else if tag == 3 && bits == 64 { Kind.F64 }
+                else { fail Bad { msg: "unsupported sample format (format tag $tag, $bits bits)" } }
+            if channels == 0 || channels > 64 { fail Bad { msg: "unsupported channel count $channels" } }
+            if align != channels * (bits / 8) { fail Bad { msg: "inconsistent block align $align" } }
+            let rest = if file_size > body { file_size - body } else { 0 }
+            let len = if size == 0 || size == 0xFFFFFFFF || size > rest { rest } else { size }
+            return Wav { kind, channels, sample_rate: rate, bits, block_align: align, data_offset: body, frames: len / align }
+        }
+        // chunks are padded to an even size
+        at = body + size + (size & 1)
+    }
+}

@@ -1,0 +1,7 @@
+Package {
+    name: "blood-wave"
+    version: "0.1.0"
+    entry: "bwave.main"
+    toolchain: "0.0.22"
+    ffi: Ffi {}
+}
